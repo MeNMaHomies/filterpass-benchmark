@@ -82,6 +82,22 @@ def run(args: argparse.Namespace) -> None:
         print("No scores produced. Check --eval_dir and --keys_dir paths.")
         sys.exit(1)
 
+    # Sanity check: every loaded trial must be either scored or skipped.
+    # Catches silent drops between load_trials and inference (e.g. loader
+    # dedup, off-by-one, registry mismatch).
+    accounted = len(all_scores) + len(skipped_ids)
+    if accounted != len(trials):
+        print(
+            f"WARNING: trial accounting mismatch — "
+            f"{len(trials)} loaded, {len(all_scores)} scored, "
+            f"{len(skipped_ids)} skipped, {len(trials) - accounted} missing"
+        )
+    else:
+        print(
+            f"Trial accounting OK: {len(all_scores)} scored + "
+            f"{len(skipped_ids)} skipped = {len(trials)} loaded"
+        )
+
     # ------------------------ METRICS -------------------------
     detection = compute_detection_metrics(all_scores, trials)
     detection.update(dataset.extra_metrics(all_scores, trials, cfg.phase))
