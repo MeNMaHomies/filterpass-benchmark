@@ -18,7 +18,10 @@ from .reporting.metrics import compute_detection_metrics, compute_rtf_stats
 
 
 def run(args: argparse.Namespace) -> None:
-    out_dir = abs_path(args.out_dir or f"results/{args.model}-{args.dataset}")
+    default_name = f"results/{args.model}-{args.dataset}"
+    if args.positive_class == "spoof":
+        default_name += "-positive"
+    out_dir = abs_path(args.out_dir or default_name)
 
     cfg = BenchmarkConfig(
         out_dir=out_dir,
@@ -99,7 +102,7 @@ def run(args: argparse.Namespace) -> None:
         )
 
     # ------------------------ METRICS -------------------------
-    detection = compute_detection_metrics(all_scores, trials)
+    detection = compute_detection_metrics(all_scores, trials, positive_class=args.positive_class)
     detection.update(dataset.extra_metrics(all_scores, trials, cfg.phase))
     rtf_stats = compute_rtf_stats(all_rtf, cfg.chunk_ms)
 

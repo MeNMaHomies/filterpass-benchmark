@@ -25,6 +25,7 @@ from .eval_metrics import compute_eer
 def compute_detection_metrics(
     all_scores: dict[str, float],
     trials: list[Trial],
+    positive_class: str = "bonafide",
 ) -> dict:
     """
     Compute EER, AUC-ROC, FAR/FRR, classification metrics,
@@ -32,7 +33,16 @@ def compute_detection_metrics(
 
     `trials` is dataset-agnostic — any DatasetAdapter.load_trials() output works.
     Dataset-specific metrics (min-tDCF) are merged in by __main__ via extra_metrics().
+
+    positive_class: "bonafide" (auth framing — model returns bonafide score, high=positive)
+                    or "spoof" (security framing — high score still means bonafide,
+                    so predictions are inverted: low score = predicted spoof = positive).
+                    Only affects precision/recall/F1/FAR/FRR. EER, AUC, accuracy,
+                    min-tDCF are convention-invariant.
     """
+    if positive_class not in ("bonafide", "spoof"):
+        raise ValueError(f"positive_class must be 'bonafide' or 'spoof', got {positive_class!r}")
+
     utt_to_label = {t.utt_id: t.label for t in trials}
     utt_to_condition = {t.utt_id: t.condition for t in trials}
 
@@ -45,13 +55,23 @@ def compute_detection_metrics(
 
     eer, eer_threshold = compute_eer(bona_scores, spoof_scores)
 
-    binary_labels = (labels_arr == "bonafide").astype(int)
-    preds = (scores_arr >= eer_threshold).astype(int)
+    # Model always returns bonafide score (per BenchmarkModel contract).
+    # If user picks spoof as positive, invert the prediction direction and the
+    # AUC score axis so sklearn interprets "high = positive" correctly.
+    if positive_class == "bonafide":
+        binary_labels = (labels_arr == "bonafide").astype(int)
+        preds = (scores_arr >= eer_threshold).astype(int)
+        auc_scores = scores_arr
+    else:
+        binary_labels = (labels_arr == "spoof").astype(int)
+        preds = (scores_arr < eer_threshold).astype(int)
+        auc_scores = -scores_arr
 
     results = {
         "eer_pct": 100 * eer,
         "eer_threshold": eer_threshold,
-        "auc_roc": roc_auc_score(binary_labels, scores_arr),
+        "positive_class": positive_class,
+        "auc_roc": roc_auc_score(binary_labels, auc_scores),
         "far": float(
             np.sum((preds == 1) & (binary_labels == 0))
             / max(np.sum(binary_labels == 0), 1)

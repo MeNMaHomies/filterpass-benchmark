@@ -46,6 +46,16 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Static mode: evaluate on full utterances with no chunking (overrides --chunk_ms)",
     )
+    p.add_argument(
+        "--positive_class",
+        default="bonafide",
+        choices=["bonafide", "spoof"],
+        help=(
+            "Which class is positive for precision/recall/F1/FAR/FRR. "
+            "Default: bonafide (auth framing). Use 'spoof' for security framing. "
+            "EER, AUC, accuracy, min-tDCF unaffected."
+        ),
+    )
 
     # ----------------- MODEL-SPECIFIC FLAGS -------------------
     p.add_argument(
