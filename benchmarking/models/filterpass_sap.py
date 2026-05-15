@@ -36,7 +36,7 @@ class FilterpassSAP(BenchmarkModel):
     def load(self, device: torch.device) -> None:
         from huggingface_hub import hf_hub_download  # noqa: PLC0415
 
-        from duy_scripts.classifiers.model_SAP import SAPClassifier  # noqa: PLC0415
+        from filterpass_sap.classifiers.model_SAP import SAPClassifier  # noqa: PLC0415
 
         print("Locating weights from Hugging Face...")
         weights_path = hf_hub_download(repo_id=_HF_REPO, filename=_HF_FILE)
