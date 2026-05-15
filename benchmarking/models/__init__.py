@@ -10,9 +10,6 @@ The CLI --model flag matches against REGISTRY keys.
 
 from __future__ import annotations
 
-from .legacy.filterpass_msap_v1 import FilterpassMSAP
-from .legacy.filterpass_sap import FilterpassSAP
-from .filterpass_sap_v2 import FilterpassSAPv2
 from .filterpass_sap_v5 import FilterpassSAPv5
 from .nes2net import Nes2Net
 from .tcm import TCM
@@ -21,10 +18,7 @@ from .xlsr_mamba import XLSRMamba
 
 REGISTRY: dict[str, type] = {
     "xlsr-mamba": XLSRMamba,
-    "filterpass-sap": FilterpassSAP,
-    "filterpass-sap-v2": FilterpassSAPv2,
     "filterpass-sap-v5": FilterpassSAPv5,
-    "filterpass-msap-v1": FilterpassMSAP,
     "wav2vec2-aasist": Wav2Vec2Aasist,
     "nes2net": Nes2Net,
     "tcm": TCM,

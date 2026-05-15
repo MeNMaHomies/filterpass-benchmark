@@ -9,9 +9,14 @@ Fill in _HF_REPO and _HF_FILE before running.
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 import torch
 
-from ..base.model_base import BenchmarkModel
+from ...base.model_base import BenchmarkModel
+
+if TYPE_CHECKING:
+    from filterpass_sap.classifiers.model_SAP import SAPClassifier
 
 # _HF_REPO = "Menmahomies/SAP_Classifier"
 # _HF_FILE = "best_model_SAP_v3.pt"
