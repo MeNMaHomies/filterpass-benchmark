@@ -36,14 +36,28 @@ _COL_ASV_SCORE = 2
 
 
 class ASVspoof2021LA(DatasetAdapter):
-    def __init__(self, eval_dir: str, keys_dir: str):
+    DEFAULT_EVAL_DIR = "data/ASVspoof2021_LA_eval/flac"
+    DEFAULT_KEYS_DIR = "data/keys/LA"
+
+    def __init__(self, eval_dir: str | None = None, keys_dir: str | None = None):
         """
         Args:
             eval_dir: Directory containing .flac evaluation audio files.
+                      Defaults to ASVspoof2021LA.DEFAULT_EVAL_DIR.
             keys_dir: Root of the keys directory (contains CM/ and ASV/).
+                      Defaults to ASVspoof2021LA.DEFAULT_KEYS_DIR.
         """
-        self._eval_dir = eval_dir
-        self._keys_dir = keys_dir
+        self._eval_dir = eval_dir or self.DEFAULT_EVAL_DIR
+        self._keys_dir = keys_dir or self.DEFAULT_KEYS_DIR
+
+    @classmethod
+    def from_cli(cls, args):
+        from ..paths import abs_path  # noqa: PLC0415
+
+        return cls(
+            eval_dir=abs_path(args.eval_dir) if args.eval_dir else abs_path(cls.DEFAULT_EVAL_DIR),
+            keys_dir=abs_path(args.keys_dir) if args.keys_dir else abs_path(cls.DEFAULT_KEYS_DIR),
+        )
 
     @property
     def name(self) -> str:

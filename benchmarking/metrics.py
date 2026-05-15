@@ -20,9 +20,7 @@ from sklearn.metrics import (
 from .base.dataset_base import Trial
 from .eval_metrics import compute_eer
 
-# ── Detection metrics ──────────────────────────────────────────────────────────
-
-
+# ------------------- DETECTION METRICS --------------------
 def compute_detection_metrics(
     all_scores: dict[str, float],
     trials: list[Trial],
@@ -81,9 +79,7 @@ def compute_detection_metrics(
     return results
 
 
-# ── RTF / latency metrics ──────────────────────────────────────────────────────
-
-
+# ----------------- RTF / LATENCY METRICS ------------------
 def compute_rtf_stats(rtf_values: list[float], chunk_ms: int = 500) -> dict:
     arr = np.array(rtf_values)
     chunk_duration_s = chunk_ms / 1000.0

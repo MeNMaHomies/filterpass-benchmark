@@ -87,7 +87,7 @@ def run_inference(
     total = len(loader.dataset)
 
     if static:
-        # ── Static path: one utterance at a time, full audio, variable length ──
+        #  STATIC PATH: ONE UTTERANCE AT A TIME, FULL AUDIO, VARIABLE LENGTH 
         with torch.no_grad():
             with tqdm(total=total, unit="utt") as pbar:
                 for batch in loader:
@@ -111,7 +111,7 @@ def run_inference(
                     pbar.update(1)
 
     else:
-        # ── Chunked path: cross-utterance batching, mean pooling ──────────────
+        # -- CHUNKED PATH: CROSS-UTTERANCE BATCHING, MEAN POOLING --
         chunk_duration_s = chunk_ms / 1000.0
         chunk_scores: dict[str, list[float]] = defaultdict(list)
         chunk_buffer: list[torch.Tensor] = []

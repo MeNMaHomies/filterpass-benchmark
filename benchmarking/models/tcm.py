@@ -44,6 +44,23 @@ class TCM(BenchmarkModel):
         self._num_encoders = num_encoders
         self._model = None
 
+    DEFAULT_REPO_NAME = "tcm_add"
+
+    @classmethod
+    def from_cli(cls, args):
+        import sys  # noqa: PLC0415
+
+        from ..paths import FILTERPASS_DIR, abs_path, sibling_repo  # noqa: PLC0415
+
+        if not args.weights_path:
+            print("ERROR: --weights_path required for tcm", file=sys.stderr)
+            sys.exit(1)
+        return cls(
+            repo_path=sibling_repo(cls.DEFAULT_REPO_NAME),
+            weights_path=abs_path(args.weights_path),
+            xlsr_dir=FILTERPASS_DIR,
+        )
+
     @property
     def name(self) -> str:
         return "TCM (Truong et al. 2024)"

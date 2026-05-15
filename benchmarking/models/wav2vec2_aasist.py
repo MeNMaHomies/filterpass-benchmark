@@ -36,6 +36,23 @@ class Wav2Vec2Aasist(BenchmarkModel):
         self._xlsr_dir = xlsr_dir or repo_path
         self._model = None
 
+    DEFAULT_REPO_NAME = "SSL_Anti-spoofing"
+
+    @classmethod
+    def from_cli(cls, args):
+        import sys  # noqa: PLC0415
+
+        from ..paths import FILTERPASS_DIR, abs_path, sibling_repo  # noqa: PLC0415
+
+        if not args.weights_path:
+            print("ERROR: --weights_path required for wav2vec2-aasist", file=sys.stderr)
+            sys.exit(1)
+        return cls(
+            repo_path=sibling_repo(cls.DEFAULT_REPO_NAME),
+            weights_path=abs_path(args.weights_path),
+            xlsr_dir=FILTERPASS_DIR,
+        )
+
     @property
     def name(self) -> str:
         return "Wav2Vec2-AASIST (Tak et al. 2022)"

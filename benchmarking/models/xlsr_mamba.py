@@ -34,6 +34,14 @@ class XLSRMamba(BenchmarkModel):
         self._model = None
         self._device = None
 
+    DEFAULT_REPO_NAME = "XLSR-Mamba"
+
+    @classmethod
+    def from_cli(cls, args):
+        from ..paths import sibling_repo  # noqa: PLC0415
+
+        return cls(repo_path=sibling_repo(cls.DEFAULT_REPO_NAME))
+
     @property
     def name(self) -> str:
         return "XLSR-Mamba (AustinXiao/XLSR-Mamba-LA)"

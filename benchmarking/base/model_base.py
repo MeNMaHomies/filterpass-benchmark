@@ -7,6 +7,9 @@ To add a new model:
   3. Register it in scripts/benchmarking/models/__init__.py
 """
 
+from __future__ import annotations
+
+import argparse
 from abc import ABC, abstractmethod
 
 import torch
@@ -15,15 +18,23 @@ import torch
 class BenchmarkModel(ABC):
     """Stateless interface for a deepfake-detection model under benchmark."""
 
-    # ── identity ──────────────────────────────────────────────────────────────
+    # ----------------- CONSTRUCTION FROM CLI ------------------
+    @classmethod
+    def from_cli(cls, args: argparse.Namespace) -> "BenchmarkModel":
+        """
+        Build an instance from parsed CLI args. Default impl constructs with
+        no arguments. Override in adapters that need CLI-supplied paths or
+        hyperparameters; raise SystemExit for missing required flags.
+        """
+        return cls()
 
+    # ------------------------ IDENTITY ------------------------
     @property
     @abstractmethod
     def name(self) -> str:
         """Human-readable model name used in summary reports."""
 
-    # ── lifecycle ─────────────────────────────────────────────────────────────
-
+    # ----------------------- LIFECYCLE ------------------------
     @abstractmethod
     def load(self, device: torch.device) -> None:
         """
@@ -31,8 +42,7 @@ class BenchmarkModel(ABC):
         Called once before inference begins.
         """
 
-    # ── inference ─────────────────────────────────────────────────────────────
-
+    # ----------------------- INFERENCE ------------------------
     @abstractmethod
     def predict(self, chunks: torch.Tensor) -> torch.Tensor:
         """
@@ -45,8 +55,7 @@ class BenchmarkModel(ABC):
             1-D float32 tensor of shape (N,) — higher score = more likely bonafide.
         """
 
-    # ── optional metadata ─────────────────────────────────────────────────────
-
+    # ------------------- OPTIONAL METADATA --------------------
     def parameter_count(self) -> int:
         """Return total trainable parameter count (override if not a nn.Module)."""
         return 0

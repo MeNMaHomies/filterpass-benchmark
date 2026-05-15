@@ -44,6 +44,23 @@ class Nes2Net(BenchmarkModel):
         self._dilation = dilation
         self._model = None
 
+    DEFAULT_REPO_NAME = "Nes2Net_ASVspoof_ITW"
+
+    @classmethod
+    def from_cli(cls, args):
+        import sys  # noqa: PLC0415
+
+        from ..paths import FILTERPASS_DIR, abs_path, sibling_repo  # noqa: PLC0415
+
+        if not args.weights_path:
+            print("ERROR: --weights_path required for nes2net", file=sys.stderr)
+            sys.exit(1)
+        return cls(
+            repo_path=sibling_repo(cls.DEFAULT_REPO_NAME),
+            weights_path=abs_path(args.weights_path),
+            xlsr_dir=FILTERPASS_DIR,
+        )
+
     @property
     def name(self) -> str:
         return "Nes2Net (Liu et al. 2025)"

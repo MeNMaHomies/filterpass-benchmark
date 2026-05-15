@@ -24,9 +24,7 @@ _VAD_FRAME_MS = 30  # WebRTC VAD requires 10, 20, or 30 ms frames
 _BYTES_PER_SAMPLE = 2  # 16-bit PCM
 
 
-# ── VAD ───────────────────────────────────────────────────────────────────────
-
-
+# -------------------------- VAD ---------------------------
 def _vad_filter(audio: np.ndarray, sr: int, vad_mode: int) -> np.ndarray:
     """
     Run WebRTC VAD on 30ms frames and return only the voiced samples
@@ -56,9 +54,7 @@ def _vad_filter(audio: np.ndarray, sr: int, vad_mode: int) -> np.ndarray:
     return np.concatenate(voiced_samples)
 
 
-# ── Chunking ──────────────────────────────────────────────────────────────────
-
-
+# ------------------------ CHUNKING ------------------------
 def _chunk_audio(
     audio: np.ndarray, hop_samples: int, chunk_samples: int
 ) -> list[np.ndarray]:
@@ -79,9 +75,7 @@ def _chunk_audio(
     return chunks
 
 
-# ── Worker function ───────────────────────────────────────────────────────────
-
-
+# -------------------- WORKER FUNCTION ---------------------
 def _load_static(
     flac_path: str,
     use_vad: bool,
@@ -184,9 +178,7 @@ def _load_and_chunk(
         return utt_id, None
 
 
-# ── Dataset + DataLoader ──────────────────────────────────────────────────────
-
-
+# ------------------ DATASET + DATALOADER ------------------
 class UtteranceDataset(Dataset):
     """One item per FLAC file path; workers perform loading + chunking."""
 

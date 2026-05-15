@@ -9,6 +9,7 @@ To add a new dataset:
 
 from __future__ import annotations
 
+import argparse
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 
@@ -22,15 +23,27 @@ class Trial:
 
 class DatasetAdapter(ABC):
 
-    # ── identity ──────────────────────────────────────────────────────────────
+    # ----------------- CONSTRUCTION FROM CLI ------------------
+    @classmethod
+    def from_cli(cls, args: argparse.Namespace) -> "DatasetAdapter":
+        """
+        Build an instance from parsed CLI args. Override in adapters that need
+        CLI-supplied paths or hyperparameters.
+        """
+        from ..paths import abs_path  # noqa: PLC0415
 
+        kwargs = {"eval_dir": abs_path(args.eval_dir)}
+        if args.keys_dir is not None:
+            kwargs["keys_dir"] = abs_path(args.keys_dir)
+        return cls(**kwargs)
+
+    # ------------------------ IDENTITY ------------------------
     @property
     @abstractmethod
     def name(self) -> str:
         """Human-readable dataset name used in summary reports."""
 
-    # ── data access ───────────────────────────────────────────────────────────
-
+    # ---------------------- DATA ACCESS -----------------------
     @abstractmethod
     def load_trials(self, phase: str) -> list[Trial]:
         """
@@ -42,8 +55,7 @@ class DatasetAdapter(ABC):
     def audio_path(self, utt_id: str) -> str:
         """Return the absolute path to the audio file for a given utterance ID."""
 
-    # ── optional dataset-specific metrics ─────────────────────────────────────
-
+    # ----------- OPTIONAL DATASET-SPECIFIC METRICS ------------
     def extra_metrics(
         self,
         scores: dict[str, float],
