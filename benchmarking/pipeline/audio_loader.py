@@ -12,6 +12,7 @@ Both modes support an optional overlapping sliding window via overlap_pct.
 from __future__ import annotations
 
 import os
+import subprocess
 
 import numpy as np
 import soundfile as sf
@@ -19,6 +20,29 @@ import torch
 from torch.utils.data import DataLoader, Dataset
 
 from ..config import CHUNK_SAMPLES, TARGET_SR
+
+
+def _decode_audio(path: str) -> tuple[np.ndarray, int]:
+    """
+    Try libsndfile (fast path) first; on failure, shell out to ffmpeg.
+    ffmpeg handles ASVspoof DF codec-transcoded FLACs that libsndfile rejects.
+    Returns mono float32 audio + sample rate.
+    """
+    try:
+        audio, sr = sf.read(path, dtype="float32", always_2d=False)
+        if audio.ndim > 1:
+            audio = audio.mean(axis=1)
+        return audio, sr
+    except Exception:
+        pass
+
+    cmd = [
+        "ffmpeg", "-v", "error", "-i", path,
+        "-f", "f32le", "-ac", "1", "-ar", str(TARGET_SR), "-",
+    ]
+    proc = subprocess.run(cmd, capture_output=True, check=True)
+    audio = np.frombuffer(proc.stdout, dtype=np.float32).copy()
+    return audio, TARGET_SR
 
 _VAD_FRAME_MS = 30  # WebRTC VAD requires 10, 20, or 30 ms frames
 _BYTES_PER_SAMPLE = 2  # 16-bit PCM
@@ -88,13 +112,7 @@ def _load_static(
     """
     utt_id = os.path.splitext(os.path.basename(flac_path))[0]
     try:
-        try:
-            audio, sr = sf.read(flac_path, dtype="float32", always_2d=False)
-            if audio.ndim > 1:
-                audio = audio.mean(axis=1)
-        except Exception:
-            import librosa
-            audio, sr = librosa.load(flac_path, sr=None, mono=True)
+        audio, sr = _decode_audio(flac_path)
 
         if sr != TARGET_SR:
             import scipy.signal as sps
@@ -134,15 +152,7 @@ def _load_and_chunk(
     """
     utt_id = os.path.splitext(os.path.basename(flac_path))[0]
     try:
-        # sf.read is fastest, but some ASVspoof FLAC files use encodings that
-        # older libsndfile versions can't handle — fall back to librosa in that case.
-        try:
-            audio, sr = sf.read(flac_path, dtype="float32", always_2d=False)
-            if audio.ndim > 1:
-                audio = audio.mean(axis=1)
-        except Exception:
-            import librosa
-            audio, sr = librosa.load(flac_path, sr=None, mono=True)
+        audio, sr = _decode_audio(flac_path)
 
         # Force 16 kHz (ASVspoof files are already 16kHz — this is a safety net)
         if sr != TARGET_SR:

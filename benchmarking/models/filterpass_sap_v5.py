@@ -11,7 +11,7 @@ import torch
 
 from ..base.model_base import BenchmarkModel
 
-_HF_REPO = "Menmahomies/SAP_Classifierv5"
+_HF_REPO = "Menmahomies/SAP_Model_v5"
 _HF_FILE = "best_model_SAP_v5.pt"
 
 # Index 0 = bonafide, index 1 = spoof

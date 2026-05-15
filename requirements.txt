@@ -1,0 +1,43 @@
+# Benchmarking pipeline — model-agnostic core dependencies.
+#
+# Reproduces the pipeline itself (audio I/O, chunking, VAD, inference loop,
+# metrics, reporting). Model adapters lazy-import their own extras inside
+# load(), so installing the corresponding upstream model repo is what brings
+# in mamba-ssm / fairseq / safetensors / huggingface-hub / etc. as needed.
+#
+# System requirements (not pip-installable):
+#   - Python >= 3.10
+#   - ffmpeg in PATH (fallback decoder for codec-transcoded FLAC such as
+#     ASVspoof2021 DF eval. soundfile handles clean FLACs natively.)
+#   - CUDA toolkit + NVIDIA driver if running on GPU (optional, pipeline
+#     falls back to CPU automatically).
+
+# --------------------- DEEP LEARNING ----------------------
+# Install the wheel matching your CUDA version from pytorch.org rather than
+# the default CPU wheel, e.g. for CUDA 12.1:
+#   pip install torch --index-url https://download.pytorch.org/whl/cu121
+torch>=2.2
+
+# ----------------------- AUDIO I/O ------------------------
+soundfile>=0.12       # libsndfile binding — primary FLAC/WAV decoder
+scipy>=1.11           # scipy.signal.resample for off-16kHz audio
+webrtcvad>=2.0.10     # WebRTC VAD silence filtering (--use_vad)
+
+# ------------------- DATA + DATAFRAMES --------------------
+numpy>=1.24
+pandas>=2.0           # protocol/trial metadata parsing in dataset adapters
+
+# ------------------------ METRICS -------------------------
+scikit-learn>=1.3     # AUC-ROC, F1, precision, recall, accuracy
+
+# ----------------------- UX / UTIL ------------------------
+tqdm>=4.66
+
+# ------------------ OPTIONAL (per model) ------------------
+# Uncomment as needed for specific model adapters:
+#
+#   huggingface-hub>=0.20   # filterpass-sap-v5, xlsr-mamba (weight download)
+#   safetensors>=0.4        # xlsr-mamba (safetensors checkpoint format)
+#
+# Model-specific upstream deps (mamba-ssm, fairseq, etc.) are installed
+# via the model's external repo checkout, not here.
