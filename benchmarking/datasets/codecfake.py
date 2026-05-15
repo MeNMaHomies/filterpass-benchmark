@@ -54,8 +54,16 @@ class CodecFakeBase(DatasetAdapter):
         from ..paths import abs_path  # noqa: PLC0415
 
         return cls(
-            eval_dir=abs_path(args.eval_dir) if args.eval_dir else abs_path(cls._default_eval_dir()),
-            keys_dir=abs_path(args.keys_dir) if args.keys_dir else abs_path(cls._default_labels_path()),
+            eval_dir=(
+                abs_path(args.eval_dir)
+                if args.eval_dir
+                else abs_path(cls._default_eval_dir())
+            ),
+            keys_dir=(
+                abs_path(args.keys_dir)
+                if args.keys_dir
+                else abs_path(cls._default_labels_path())
+            ),
         )
 
     @property
@@ -108,4 +116,4 @@ class CodecFakeBase(DatasetAdapter):
 
 class CodecFakeA1(CodecFakeBase):
     SUBSET = "A1"
-    NAME = "CodecFake A1 (ALM, codec L1)"
+    NAME = "CodecFake A1"

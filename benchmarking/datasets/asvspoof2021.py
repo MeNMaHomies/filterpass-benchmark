@@ -172,8 +172,8 @@ class ASVspoof2021Base(DatasetAdapter):
 
 class ASVspoof2021LA(ASVspoof2021Base):
     NAME = "ASVspoof 2021 LA"
-    DEFAULT_EVAL_DIR = "data/ASVspoof2021_LA_eval/flac"
-    DEFAULT_KEYS_DIR = "data/keys/LA"
+    DEFAULT_EVAL_DIR = "data/ASVSpoof2021_LA/ASVspoof2021_LA_eval/flac"
+    DEFAULT_KEYS_DIR = "data/ASVSpoof2021_LA/keys/LA"
 
     COL_CONDITION = 6   # trim/codec marker
     HAS_ASV = True

@@ -28,7 +28,7 @@ class InTheWild(DatasetAdapter):
     DEFAULT_EVAL_DIR = "data/InTheWild/release_in_the_wild"
     DEFAULT_KEYS_DIR = "data/InTheWild/release_in_the_wild/meta.csv"
 
-    NAME = "In-the-Wild (Müller et al. 2022)"
+    NAME = "In-the-Wild"
 
     def __init__(self, eval_dir: str | None = None, keys_dir: str | None = None):
         self._eval_dir = eval_dir or self.DEFAULT_EVAL_DIR
@@ -39,8 +39,16 @@ class InTheWild(DatasetAdapter):
         from ..paths import abs_path  # noqa: PLC0415
 
         return cls(
-            eval_dir=abs_path(args.eval_dir) if args.eval_dir else abs_path(cls.DEFAULT_EVAL_DIR),
-            keys_dir=abs_path(args.keys_dir) if args.keys_dir else abs_path(cls.DEFAULT_KEYS_DIR),
+            eval_dir=(
+                abs_path(args.eval_dir)
+                if args.eval_dir
+                else abs_path(cls.DEFAULT_EVAL_DIR)
+            ),
+            keys_dir=(
+                abs_path(args.keys_dir)
+                if args.keys_dir
+                else abs_path(cls.DEFAULT_KEYS_DIR)
+            ),
         )
 
     @property
