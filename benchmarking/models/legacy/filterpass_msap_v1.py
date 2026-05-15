@@ -11,17 +11,17 @@ from __future__ import annotations
 
 import torch
 
-from ..base.model_base import BenchmarkModel
+from ...base.model_base import BenchmarkModel
 
 _HF_REPO = "Menmahomies/SAP_Classifier"
-_HF_FILE = "best_model_SAP_v4.pt"
+_HF_FILE = "best_model_MSAP_v1.pt"
 
 # Index 0 = bonafide, index 1 = spoof — verify against training label convention
 _BONAFIDE_IDX = 0
 
 
 # ── Adapter ───────────────────────────────────────────────────────────────────
-class FilterpassSAP(BenchmarkModel):
+class FilterpassMSAP(BenchmarkModel):
     def __init__(
         self, model_name: str = "facebook/wav2vec2-base", freeze_extractor: bool = True
     ):

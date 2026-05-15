@@ -10,8 +10,8 @@ The CLI --model flag matches against REGISTRY keys.
 
 from __future__ import annotations
 
-from .filterpass_msap_v1 import FilterpassMSAP
-from .filterpass_sap import FilterpassSAP
+from .legacy.filterpass_msap_v1 import FilterpassMSAP
+from .legacy.filterpass_sap import FilterpassSAP
 from .filterpass_sap_v2 import FilterpassSAPv2
 from .filterpass_sap_v5 import FilterpassSAPv5
 from .nes2net import Nes2Net
