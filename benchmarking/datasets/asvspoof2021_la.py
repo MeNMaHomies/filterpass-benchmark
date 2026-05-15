@@ -21,7 +21,7 @@ import sys
 import numpy as np
 import pandas as pd
 
-from .. import eval_metrics as em
+from ..reporting import eval_metrics as em
 from ..base.dataset_base import DatasetAdapter, Trial
 
 _CM_KEY = os.path.join("CM", "trial_metadata.txt")

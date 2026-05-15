@@ -18,7 +18,7 @@ import soundfile as sf
 import torch
 from torch.utils.data import DataLoader, Dataset
 
-from .config import CHUNK_SAMPLES, TARGET_SR
+from ..config import CHUNK_SAMPLES, TARGET_SR
 
 _VAD_FRAME_MS = 30  # WebRTC VAD requires 10, 20, or 30 ms frames
 _BYTES_PER_SAMPLE = 2  # 16-bit PCM

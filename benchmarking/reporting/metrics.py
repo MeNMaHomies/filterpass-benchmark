@@ -17,7 +17,7 @@ from sklearn.metrics import (
     roc_auc_score,
 )
 
-from .base.dataset_base import Trial
+from ..base.dataset_base import Trial
 from .eval_metrics import compute_eer
 
 # ------------------- DETECTION METRICS --------------------

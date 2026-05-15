@@ -8,14 +8,13 @@ import sys
 
 import torch
 
-from . import reporter
-from .audio_loader import build_loader
 from .config import BenchmarkConfig
 from .datasets import REGISTRY as DATASET_REGISTRY
-from .inference import run_inference
-from .metrics import compute_detection_metrics, compute_rtf_stats
 from .models import REGISTRY as MODEL_REGISTRY
 from .paths import abs_path
+from .pipeline import build_loader, run_inference
+from .reporting import reporter
+from .reporting.metrics import compute_detection_metrics, compute_rtf_stats
 
 
 def run(args: argparse.Namespace) -> None:

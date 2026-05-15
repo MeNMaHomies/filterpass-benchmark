@@ -19,8 +19,8 @@ import numpy as np
 import torch
 from tqdm import tqdm
 
-from .base.model_base import BenchmarkModel
-from .config import TARGET_SR
+from ..base.model_base import BenchmarkModel
+from ..config import TARGET_SR
 
 
 def _flush(
