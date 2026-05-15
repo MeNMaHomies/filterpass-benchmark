@@ -11,6 +11,8 @@ import csv
 import os
 from pathlib import Path
 
+from ..config import CHUNK_DURATION_MS
+
 _TELEPHONY_CONDITIONS = {"C2", "C3"}  # ASVspoof codec conditions of interest
 
 
@@ -22,7 +24,7 @@ def print_results(
     param_count: int,
     vram_load_gb: float,
     vram_peak_gb: float,
-    chunk_ms: int = 500,
+    chunk_ms: int = CHUNK_DURATION_MS,
     static: bool = False,
 ) -> None:
     rtf_label = "per utterance (full audio)" if static else f"per {chunk_ms}ms chunk"
@@ -90,7 +92,7 @@ def write_summary(
     vram_peak_gb: float,
     detection: dict,
     rtf: dict,
-    chunk_ms: int = 500,
+    chunk_ms: int = CHUNK_DURATION_MS,
     static: bool = False,
 ) -> str:
     path = os.path.join(out_dir, "summary.txt")
@@ -173,7 +175,7 @@ def append_to_csv(
     vram_peak_gb: float,
     detection: dict,
     rtf: dict,
-    chunk_ms: int = 500,
+    chunk_ms: int = CHUNK_DURATION_MS,
     static: bool = False,
 ) -> str:
     csv_path = str(csv_path)

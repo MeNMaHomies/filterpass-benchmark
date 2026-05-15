@@ -6,8 +6,8 @@ TARGET_SR = 16000
 
 # Default chunk duration — kept as a module-level constant for import compatibility.
 # Use BenchmarkConfig.chunk_samples at runtime so the CLI can override it.
-CHUNK_DURATION_MS = 500
-CHUNK_SAMPLES = int(TARGET_SR * CHUNK_DURATION_MS / 1000)  # 8000
+CHUNK_DURATION_MS = 1000
+CHUNK_SAMPLES = int(TARGET_SR * CHUNK_DURATION_MS / 1000)  # 16000
 
 
 @dataclass

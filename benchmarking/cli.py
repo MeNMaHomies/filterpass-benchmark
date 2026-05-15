@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 
+from .config import CHUNK_DURATION_MS
 from .datasets import REGISTRY as DATASET_REGISTRY
 from .models import REGISTRY as MODEL_REGISTRY
 
@@ -36,8 +37,9 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument(
         "--chunk_ms",
         type=int,
-        default=500,
-        help="Chunk duration in milliseconds (default: 500ms = 8000 samples at 16kHz)",
+        default=CHUNK_DURATION_MS,
+        choices=[500, 1000, 2000, 3000, 4000],
+        help=f"Chunk duration in milliseconds (default: {CHUNK_DURATION_MS}ms)",
     )
     p.add_argument(
         "--static",

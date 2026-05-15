@@ -18,6 +18,7 @@ from sklearn.metrics import (
 )
 
 from ..base.dataset_base import Trial
+from ..config import CHUNK_DURATION_MS
 from .eval_metrics import compute_eer
 
 # ------------------- DETECTION METRICS --------------------
@@ -80,7 +81,7 @@ def compute_detection_metrics(
 
 
 # ----------------- RTF / LATENCY METRICS ------------------
-def compute_rtf_stats(rtf_values: list[float], chunk_ms: int = 500) -> dict:
+def compute_rtf_stats(rtf_values: list[float], chunk_ms: int = CHUNK_DURATION_MS) -> dict:
     arr = np.array(rtf_values)
     chunk_duration_s = chunk_ms / 1000.0
     return {

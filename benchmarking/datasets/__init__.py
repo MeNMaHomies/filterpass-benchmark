@@ -11,8 +11,10 @@ The CLI --dataset flag matches against REGISTRY keys.
 from __future__ import annotations
 
 from .asvspoof2021 import ASVspoof2021DF, ASVspoof2021LA
+from .in_the_wild import InTheWild
 
 REGISTRY: dict[str, type] = {
     "asvspoof2021-la": ASVspoof2021LA,
     "asvspoof2021-df": ASVspoof2021DF,
+    "in-the-wild": InTheWild,
 }

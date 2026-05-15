@@ -20,7 +20,7 @@ import torch
 from tqdm import tqdm
 
 from ..base.model_base import BenchmarkModel
-from ..config import TARGET_SR
+from ..config import CHUNK_DURATION_MS, TARGET_SR
 
 
 def _flush(
@@ -55,7 +55,7 @@ def run_inference(
     loader,
     device: torch.device,
     batch_size: int,
-    chunk_ms: int = 500,
+    chunk_ms: int = CHUNK_DURATION_MS,
     static: bool = False,
 ) -> tuple[dict[str, float], list[float], list[str]]:
     """
