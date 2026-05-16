@@ -26,7 +26,6 @@ from pathlib import Path
 
 # Matrix defaults — edit to taste.
 MODELS = [
-    "wav2vec2-aasist",
     "nes2net",
     "tcm",
 ]
@@ -41,9 +40,9 @@ DATASETS = [
 # Models requiring --weights_path. Map model -> local checkpoint path.
 # Edit these to point at your actual weight files (under model_weights/).
 WEIGHTS = {
-    "wav2vec2-aasist": "model_weights/wav2vec2_aasist.pth",
-    "nes2net": "model_weights/nes2net.pth",
-    "tcm": "model_weights/tcm.pth",
+    "wav2vec2-aasist": "model_weights/wav2vec2-aasist/LA_model.pth",
+    "nes2net": "model_weights/nes2netx/nes2netx.pth",
+    "tcm": "model_weights/tcm/tcm.pth",
 }
 
 
@@ -116,17 +115,30 @@ def main() -> None:
 
         log_path = log_dir / f"{model}__{dataset}.log"
         t0 = time.perf_counter()
+        # Tee child output to both terminal (live progress bars) and log file.
         with log_path.open("w", encoding="utf-8") as logf:
-            result = subprocess.run(cmd, stdout=logf, stderr=subprocess.STDOUT)
+            proc = subprocess.Popen(
+                cmd,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                bufsize=1,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+            )
+            assert proc.stdout is not None
+            for line in proc.stdout:
+                sys.stdout.write(line)
+                sys.stdout.flush()
+                logf.write(line)
+            returncode = proc.wait()
         elapsed = time.perf_counter() - t0
 
-        if result.returncode == 0:
+        if returncode == 0:
             print(f"  OK in {elapsed:.1f}s (log: {log_path})")
         else:
-            print(
-                f"  FAILED exit={result.returncode} after {elapsed:.1f}s (log: {log_path})"
-            )
-            failures.append((model, dataset, result.returncode))
+            print(f"  FAILED exit={returncode} after {elapsed:.1f}s (log: {log_path})")
+            failures.append((model, dataset, returncode))
 
     print("\n" + "=" * 60)
     print(f"Completed: {total - len(failures) - len(skipped)} / {total}")

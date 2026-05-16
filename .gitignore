@@ -9,3 +9,5 @@ data/
 checkpoints/
 model_weights
 metrics_summary.csv
+pdf
+docs/experiments.md
