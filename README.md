@@ -1,8 +1,57 @@
-# filterpass-benchmark
+<p align="center">
+  <img src="docs/images/banner.webp" width="860" alt="FilterPass Benchmark">
+</p>
 
-Model-agnostic, dataset-agnostic deepfake audio detection benchmark. Evaluates anti-spoofing models (Filterpass-SAP v5, Wav2Vec2-AASIST, Nes2Net, TCM, XLSR-Mamba) against ASVspoof 2019/2021, In-the-Wild, DFADD, and CodecFake.
+<h3 align="center">How well can a small model hear a fake?</h3>
 
-## Quickstart
+<p align="center">One test bench for deepfake voice detectors, on six public datasets.</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/models-5-ef4444?style=flat-square" alt="5 models"> 
+  <img src="https://img.shields.io/badge/datasets-6-3f8ef0?style=flat-square" alt="6 datasets"> 
+  <img src="https://img.shields.io/badge/made%20with-Python%203.10%2B-2a8f4f?style=flat-square" alt="Made with Python 3.10 or newer">
+</p>
+
+<p align="center">
+  <a href="#results">Results</a> &nbsp;&bull;&nbsp;
+  <a href="#quick-start">Quick start</a> &nbsp;&bull;&nbsp;
+  <a href="#models">Models</a> &nbsp;&bull;&nbsp;
+  <a href="#datasets">Datasets</a> &nbsp;&bull;&nbsp;
+  <a href="#outputs">Outputs</a> &nbsp;&bull;&nbsp;
+  <a href="https://github.com/MeNMaHomies/filterpass-mobile">The app</a>
+</p>
+
+<p align="center">
+  <img src="docs/images/accuracy.webp" width="760" alt="Accuracy of four models on six datasets">
+</p>
+
+<p align="center"><sub>Accuracy for each model and dataset, from the <a href="notebooks/benchmark_analysis.ipynb">analysis notebook</a>. Higher is better.</sub></p>
+
+It runs any supported model on any supported dataset and writes the same scores for each, so they can be compared fairly.
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/images/cost.webp" alt="Bars of latency, memory and size"><br><p align="center">What each model costs to run</p></td>
+    <td width="50%"><img src="docs/images/tradeoff.webp" alt="Error rate against latency"><br><p align="center">Small and fast, but more mistakes</p></td>
+  </tr>
+</table>
+
+## Results
+
+Averages over the six datasets, from the analysis notebook. EER is the equal error rate, where lower is better.
+
+| Model | Accuracy | EER | Latency | Peak memory | Size |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| **FilterPass-SAP v5 (ours)** | 75.5% | 24.6% | 0.6 ms | 0.86 GB | 97 M |
+| Wav2Vec2-AASIST | 90.2% | 9.8% | 2.6 ms | 2.37 GB | 318 M |
+| TCM | 91.9% | 8.2% | 2.0 ms | 2.40 GB | 321 M |
+| Nes2Net | 94.5% | 5.5% | 3.8 ms | 2.37 GB | 318 M |
+
+Ours is under a third of the size and at least three times faster, and it makes more mistakes. XLSR-Mamba can be run too, but the notebook has no results for it yet.
+
+## Quick start
+
+You need Python 3.10 or newer and `ffmpeg`. A GPU with CUDA helps, and the CPU works too.
 
 ```bash
 pip install -r requirements.txt
@@ -12,26 +61,6 @@ python -m benchmarking --model filterpass-sap-v5 --dataset asvspoof2019-la
 ```
 
 Results land in `results/<model>-<dataset>/` and append to `metrics_summary.csv` at repo root.
-
-## Repository Layout
-
-```
-benchmarking/        # CLI + runner + model/dataset adapters
-  cli.py             # argparse definition
-  runner.py          # orchestrates load -> infer -> metrics -> report
-  models/            # one file per model adapter (registry in __init__.py)
-  datasets/          # one file per dataset adapter (registry in __init__.py)
-  pipeline/          # audio loader, chunking, VAD, inference loop
-  reporting/         # metrics + per-run summary + CSV append
-data/                # datasets (gitignored)
-model_weights/       # checkpoints (gitignored)
-results/             # per-run outputs (gitignored)
-scripts/             # dataset download/extract + batch run script
-notebooks/           # analysis notebook for metrics_summary.csv
-docs/                # pipeline architecture, CLI reference, experiments
-pdf/                 # draft report PDFs
-metrics_summary.csv  # appended one row per run
-```
 
 ## Models
 
@@ -54,7 +83,7 @@ metrics_summary.csv  # appended one row per run
 | `dfadd`            | DFADD (Du et al. 2024)                  |
 | `codecfake-a1`     | CodecFake A1 (codec re-synthesis)       |
 
-## Data Acquisition
+## Get the data
 
 ```bash
 python scripts/download_asvspoof2019_la.py    # Kaggle (needs kaggle.json)
@@ -64,7 +93,7 @@ python scripts/extract_dfadd.py
 
 ASVspoof 2021 LA/DF and In-the-Wild are downloaded manually from their official Zenodo records.
 
-## Batch Runs
+## Run everything
 
 ```bash
 python scripts/run_all_benchmarks.py                          # full matrix
@@ -84,14 +113,26 @@ Per run (`results/<model>-<dataset>/`):
 
 Global: `metrics_summary.csv` - one row per run with EER, min-tDCF, AUC, accuracy, F1, precision, recall, RTF, latency, VRAM.
 
-## Documentation
+## Folders
 
-- [`docs/cli.md`](docs/cli.md) - full CLI reference
-- [`docs/benchmarking_pipeline.md`](docs/benchmarking_pipeline.md) - architecture and adapter contracts
-- [`docs/experiments.md`](docs/experiments.md) - benchmark results write-up
+```
+benchmarking/        # CLI + runner + model/dataset adapters
+  cli.py             # argparse definition
+  runner.py          # orchestrates load -> infer -> metrics -> report
+  models/            # one file per model adapter (registry in __init__.py)
+  datasets/          # one file per dataset adapter (registry in __init__.py)
+  pipeline/          # audio loader, chunking, VAD, inference loop
+  reporting/         # metrics + per-run summary + CSV append
+data/                # datasets (gitignored)
+model_weights/       # checkpoints (gitignored)
+results/             # per-run outputs (gitignored)
+scripts/             # dataset download/extract + batch run script
+notebooks/           # analysis notebook for metrics_summary.csv
+docs/                # pipeline architecture, CLI reference
+metrics_summary.csv  # written by your runs, one row each
+```
 
-## Requirements
+## Docs
 
-- Python >= 3.10
-- ffmpeg on PATH (fallback decoder for codec-transcoded FLAC)
-- CUDA toolkit + driver for GPU (CPU fallback works)
+- [Commands](docs/cli.md): every option
+- [How the pipeline works](docs/benchmarking_pipeline.md): the design, and how to add a model or dataset
